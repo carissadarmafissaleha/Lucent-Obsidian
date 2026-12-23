@@ -790,7 +790,7 @@ impl<'a> Ui<'a> {
 
     /// The Settings rows' larger one, 46 x 26. Keyed by a stable `id`: a scrolled row never takes over another row's travel.
     pub fn toggle_large_id(&mut self, id: u64, x: f32, cy: f32, on: bool) -> bool {
-        self.lens_switch([x, cy - crate::widgets::ls(13.0), 46.0, 26.0], on, Some(id))
+        self.lens_switch_flat([x, cy - crate::widgets::ls(10.0), 36.0, 20.0], on, Some(id), true)
     }
 
     /// The Modes card's switch, 36 x 20.
@@ -824,6 +824,11 @@ impl<'a> Ui<'a> {
     /// a glowing core when on (accent underglow beneath). The lens eases across in ~0.2 s.
     /// Dragged, the thumb follows the pointer and the side it is let go on counts: back where it started changes nothing.
     fn lens_switch(&mut self, r: [f32; 4], on: bool, id: Option<u64>) -> bool {
+        self.lens_switch_flat(r, on, id, false)
+    }
+
+    /// `flat`: the shadcn/ui look (plain pill, accent when on, white thumb, no glow or lens).
+    fn lens_switch_flat(&mut self, r: [f32; 4], on: bool, id: Option<u64>, flat: bool) -> bool {
         let track = self.t().track;
         let off = [lighten(track, 0.06), track, lighten(track, -0.05)];
         // Without an id it is keyed by place: a scrolled switch gets a new key and simply starts at rest.
@@ -843,6 +848,17 @@ impl<'a> Ui<'a> {
         let p = self.switch_travel(key, on, held);
         let mix = |a: [f32; 4], b: [f32; 4]| [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p];
         let rad = r[3] / 2.0;
+        if flat {
+            let a = self.t().accent;
+            let off_c = [0.5, 0.5, 0.55, 0.35];
+            let fill = mix(off_c, [a[0], a[1], a[2], 1.0]);
+            self.quad(Quad::new(r[0], r[1], r[2], r[3], fill).radius(rad));
+            let f = if self.rtl() { 1.0 - p } else { p };
+            let k = r[3] - 4.0;
+            let kx = r[0] + 2.0 + (r[2] - 4.0 - k) * f;
+            self.quad(Quad::new(kx, r[1] + 2.0 + 0.5, k, k, [0.0, 0.0, 0.0, 0.18]).radius(k / 2.0).soft(1.5));
+            self.quad(Quad::new(kx, r[1] + 2.0, k, k, [1.0, 1.0, 1.0, 1.0]).radius(k / 2.0));
+        } else {
         // On = the accent colour (any hue picked in Settings), shaded from lit top to deep bottom.
         let a = self.t().accent;
         let shade = |k: f32, alpha: f32| [a[0] * k, a[1] * k, a[2] * k, alpha];
@@ -888,6 +904,7 @@ impl<'a> Ui<'a> {
         );
         self.quad(Quad::new(lx + lw * 0.22, ly + 2.5, lw * 0.56, 4.0, [1.0, 1.0, 1.0, 0.55]).radius(2.0).soft(1.5));
         self.quad(Quad::new(lx + lw * 0.3, ly + lh - 5.0, lw * 0.4, 2.5, [1.0, 1.0, 1.0, 0.3]).radius(1.25).soft(1.5));
+        }
         self.a11y_kind.set(Kind::Switch(on));
         // Asked every frame: it also counts the switch among the keyboard's stops.
         let clicked = self.clicked(hit);
@@ -1114,7 +1131,7 @@ impl<'a> Ui<'a> {
     pub fn text_field(&mut self, r: [f32; 4], text: &str, placeholder: &str, caret: Option<&mut Caret>, size: f32) {
         let t = self.t();
         let (track, accent) = (t.track, t.accent);
-        self.quad(Quad::new(r[0], r[1], r[2], r[3], track).radius(10.0).border(1.0, if caret.is_some() { with_alpha(accent, 0.8) } else { [0.0; 4] }));
+        self.quad(Quad::new(r[0], r[1], r[2], r[3], track).radius(8.0).border(1.0, if caret.is_some() { with_alpha(accent, 0.9) } else { [0.5, 0.5, 0.55, 0.3] }));
         let pad = 12.0;
         self.edit_line([r[0] + pad, r[1], r[2] - 2.0 * pad, r[3]], text, placeholder, caret, size);
     }

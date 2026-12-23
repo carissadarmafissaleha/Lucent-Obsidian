@@ -40,9 +40,9 @@ const EDGE: f32 = 18.0;
 const SIDE: f32 = 232.0;
 /// Padding inside a section card.
 const INSET: f32 = 16.0;
-const CARD_R: f32 = 16.0;
-const PILL_H: f32 = 28.0;
-const FIELD_H: f32 = 32.0;
+const CARD_R: f32 = 10.0;
+const PILL_H: f32 = 32.0;
+const FIELD_H: f32 = 36.0;
 /// `Ui::scroll` ids: the pane, the search results.
 const PANE: u64 = 10;
 const RESULTS: u64 = 11;
@@ -2225,7 +2225,7 @@ pub(crate) fn pills_in(ui: &mut Ui, area: [f32; 4], items: &[(String, Option<Rgb
     let seg = seg && lines == 1;
     if seg {
         let x = ui.at(area, shift - 3.0, total + 6.0);
-        ui.quad(Quad::new(x, area[1] - 3.0, total + 6.0, PILL_H + 6.0, sink(&t, 0.22)).radius(PILL_H / 2.0 + 3.0).border(1.0, veil(&t, 0.08)));
+        ui.quad(Quad::new(x, area[1] - 3.0, total + 6.0, PILL_H + 6.0, sink(&t, 0.22)).radius(9.0).border(1.0, veil(&t, 0.08)));
     }
     let mut hit = None;
     for (k, ((label, dot, on), (off, line))) in items.iter().zip(pos).enumerate() {
@@ -2233,13 +2233,13 @@ pub(crate) fn pills_in(ui: &mut Ui, area: [f32; 4], items: &[(String, Option<Rgb
         let b = [ui.at(area, shift + off, w), area[1] + line as f32 * (PILL_H + 6.0), w, PILL_H];
         if seg {
             if *on {
-                ui.quad(Quad::new(b[0], b[1], w, PILL_H, veil(&t, 0.13)).radius(PILL_H / 2.0).border(1.0, veil(&t, 0.16)));
+                ui.quad(Quad::new(b[0], b[1], w, PILL_H, veil(&t, 0.13)).radius(8.0).border(1.0, veil(&t, 0.16)));
             } else if ui.hovered(b) {
-                ui.quad(Quad::new(b[0], b[1], w, PILL_H, veil(&t, 0.05)).radius(PILL_H / 2.0));
+                ui.quad(Quad::new(b[0], b[1], w, PILL_H, veil(&t, 0.05)).radius(8.0));
             }
         } else {
             let fill = if *on { t.accent } else if ui.hovered(b) { t.card_hover } else { t.track };
-            ui.quad(Quad::new(b[0], b[1], w, PILL_H, fill).radius(PILL_H / 2.0));
+            ui.quad(Quad::new(b[0], b[1], w, PILL_H, fill).radius(8.0));
         }
         let ink = if *on && !seg { theme::ink_on(t.accent) } else if seg && !*on { t.muted } else { t.text };
         let mut start = 0.0;
@@ -2798,7 +2798,7 @@ impl State {
             for (title, desc, rows) in &blocks {
                 // 2.x: one card per section, its title and description inside, a hairline border.
                 let card_h: f32 = head_h(desc) + rows.iter().filter(|(_, g)| g.pair != 2).map(|(_, g)| g.h).sum::<f32>();
-                ui.quad(Quad::new(card_x, y, cw, card_h, t.card).radius(CARD_R).border(1.0, veil(&t, 0.08)));
+                ui.quad(Quad::new(card_x, y, cw, card_h, t.card).radius(CARD_R).border(1.0, veil(&t, 0.12)));
                 // Clipped to the visible pane: a card scrolled up must not cover the title bar.
                 let (top, bottom) = (y.max(area[1]), (y + card_h).min(area[1] + area[3]));
                 if bottom > top {
