@@ -785,7 +785,7 @@ impl<'a> Ui<'a> {
 
     /// Switch, 34 x 20 (`x` = its start). True when it flips: a click, or the thumb dragged past the middle.
     pub fn toggle(&mut self, x: f32, cy: f32, on: bool) -> bool {
-        self.lens_switch([x, cy - crate::widgets::ls(10.0), 34.0, 20.0], on, None)
+        self.lens_switch_flat([x, cy - crate::widgets::ls(10.0), 34.0, 20.0], on, None, true)
     }
 
     /// The Settings rows' larger one, 46 x 26. Keyed by a stable `id`: a scrolled row never takes over another row's travel.
@@ -795,7 +795,7 @@ impl<'a> Ui<'a> {
 
     /// The Modes card's switch, 36 x 20.
     pub fn glass_toggle(&mut self, x: f32, cy: f32, on: bool) -> bool {
-        self.lens_switch([x, cy - crate::widgets::ls(10.0), 36.0, 20.0], on, None)
+        self.lens_switch_flat([x, cy - crate::widgets::ls(10.0), 36.0, 20.0], on, None, true)
     }
 
     /// A switch's eased travel 0..1 (~0.2 s); `held`: where the pointer holds it.
@@ -958,9 +958,10 @@ impl<'a> Ui<'a> {
             self.quad(Quad::new(fx, r[1], fw, r[3], color).radius(r[3] / 2.0));
         }
         let kx = if flip { r[0] + r[2] - fw } else { r[0] + fw };
-        let k = 14.0;
+        let k = 16.0;
         self.quad(Quad::new(kx - k / 2.0, cy - k / 2.0 + 1.0, k, k, [0.0, 0.0, 0.0, 0.3]).radius(k / 2.0).soft(3.0));
-        self.quad(Quad::new(kx - k / 2.0, cy - k / 2.0, k, k, self.t().text).radius(k / 2.0));
+        let ring = self.t().accent;
+        self.quad(Quad::new(kx - k / 2.0, cy - k / 2.0, k, k, [1.0, 1.0, 1.0, 1.0]).radius(k / 2.0).border(2.0, ring));
         // One note per tenth, not per pixel.
         if (v * 10.0) as u8 != (value * 10.0) as u8 {
             sfx::play(Sfx::Level((v * 100.0) as u8));
@@ -998,7 +999,7 @@ impl<'a> Ui<'a> {
         let r = [x0, cy - h / 2.0, w, h];
         let hover = self.hovered(r);
         let (track, hover_c, text_c) = (self.t().track, self.t().card_hover, self.t().text);
-        self.quad(Quad::new(r[0], r[1], r[2], r[3], if hover { hover_c } else { track }).radius(6.0));
+        self.quad(Quad::new(r[0], r[1], r[2], r[3], if hover { hover_c } else { track }).radius(8.0).border(1.0, [0.5, 0.5, 0.55, 0.3]));
         self.text(text, size, 600, x0 + 8.0, cy, text_c);
         (r, self.clicked(r))
     }
