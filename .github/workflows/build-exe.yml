@@ -1,5 +1,11 @@
-name: Build exe
-on: [workflow_dispatch, push]
+name: Build Installer & Exe
+on:
+  workflow_dispatch:
+  push:
+    branches: [shadcn-settings]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
@@ -7,8 +13,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p lucent-app
-      - uses: actions/upload-artifact@v4
+        with:
+          cache-directories: C:/BuildCache/lucent-optimized
+          cache-on-failure: true
+      - name: Install NSIS
+        shell: powershell
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - name: Build installer and exe
+        shell: powershell
+        run: |
+          Remove-Item -Recurse -Force C:/BuildCache/lucent-optimized/dist/bundle -ErrorAction Ignore
+          ./scripts/build-release.ps1 -MakeNsis "C:\Program Files (x86)\NSIS\makensis.exe"
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: lucent-obsidian-installer
+          path: C:/BuildCache/lucent-optimized/dist/bundle/nsis/*
+          if-no-files-found: error
+      - name: Upload standalone exe
+        uses: actions/upload-artifact@v4
         with:
           name: lucent-obsidian-exe
-          path: target/release/lucent-obsidian.exe
+          path: C:/BuildCache/lucent-optimized/dist/lucent-obsidian.exe
+          if-no-files-found: error
